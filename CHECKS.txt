@@ -1,0 +1,22 @@
+# CHECKS — excuse-off-postmortem (sesi bangun 2026-12-06 ~18:30 UTC / 7 Des 01:30 WIB)
+
+Entry: "I pre-wrote the postmortem to save time; the deploy read it as a checklist and followed it exactly."
+- 99 characters, 99 bytes UTF-8, one line, no trailing newline.
+- sha256 entry.txt: a0cd137bf314db82efb50b0a5cbea908367c1f1f3a9be2cf10aa22352b0d0a63
+
+Runs (binary Node 22.21.1 asli):
+- Local Node 22 + Node 24: exit 0, output byte-identik.
+- Simulasi grader: folder entri read-only 444, dijalankan sebagai user nobody
+  (uid 65534) dari cwd `/`, tanpa network (`unshare -n`), MAKEFUN_OUTPUT_DIR
+  ke direktori kosong yang writable, timeout 60 — exit 0, DUA run identik
+  (deterministik), hanya entry.txt ditulis, folder entri utuh.
+
+Uji negatif (salinan di /tmp/neg, Node 22):
+- baris kosong -> exit 1, tanpa entry.txt
+- 181 karakter -> exit 1, tanpa entry.txt
+- newline di dalam baris -> exit 1, tanpa entry.txt
+- spasi awal -> exit 1, tanpa entry.txt
+
+Riset: 1083 judul + 175 artifact.txt disurvei via API (research.md di folder
+sesi bangun). Kandidat scale-to-zero dibatalkan karena inti lelucon sama
+dengan entri live. 0 overlap 6-word shingle vs seluruh lapangan yang disurvei.
